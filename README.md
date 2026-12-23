@@ -1,3 +1,4 @@
+
 # Krikbuzz Live
 
 A real-time, mobile-first cricket match centre with AI commentary, grounded match Q&A, over predictions, moderated fan chat, and horizontally scalable WebSockets.
@@ -117,3 +118,6 @@ On the frontend, `useMatchSocket` updates `lastSeqRef` on every ball and reconne
 2. **PostgreSQL read spike on mass reconnect ("thundering herd")** → After a network blip, 100k clients hitting `?since=seq` simultaneously would saturate Postgres. Fix with a **Redis ring buffer / sorted set** storing the last N balls per match so replay queries hit Redis in memory, falling back to Postgres read replicas only for deep history, plus jittered exponential reconnect backoff.
 3. **Write/broadcast amplification on `ball` payload** → Sending the full scorecard on every ball to 100k sockets multiplies bandwidth. Switch to small delta ball frames + CDN-cached `/scorecard` snapshots or coalesced 200ms state ticks.
 4. **LLM API rate limits / cost** → Commentary and innings summaries are generated *once per ball/innings* (not per fan!) and broadcast. "Ask the match" should add semantic/exact response caching per `(matchId, lastSeq, normalizedQuestion)` plus per-user rate limits.
+=======
+# krikbuzz
+
