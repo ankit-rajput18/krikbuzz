@@ -58,10 +58,38 @@ docker compose up --build
 
 Nginx listens on `http://localhost:4000` and balances HTTP + `/ws` upgrades across `api-1` and `api-2`. Redis pub/sub delivers every ball simulated by the leader instance to fans connected to *both* instances.
 
-### Default Seeded Admin (override via `.env`)
+### Test Logins
 
-- Email: `admin@krikbuzz.local`
-- Password: `Admin@Krikbuzz2026`
+- **Admin (seeded automatically on startup via `.env`)**:
+  - Email: `admin@krikbuzz.local`
+  - Password: `Admin@Krikbuzz2026`
+  - Role: `admin` (can trigger `POST /api/matches/:id/simulate`)
+- **Fan account**:
+  - Sign up via the UI (**Sign in → Sign up**) or `POST /api/auth/signup` — all public signups are assigned `role: "fan"`.
+
+## Feature Status
+
+| Requirement | Feature | Status |
+| --- | --- | --- |
+| **M1** | Auth & Roles (`fan` / `admin` enforced server-side) | Done |
+| **M2** | Sequenced live feed & ball-accurate scorecard | Done |
+| **M3** | Sub-second WebSocket fan-out & `?since=<seq>` reconnect replay | Done |
+| **M4** | Over predictions (`0-5`, `6-10`, `11+`), locking, scoring, live leaderboard | Done |
+| **M5** | Real-time fan chat, 5 msg/10s rate limit (`429`), AI moderation (`422`) | Done |
+| **M6** | Grounded AI ball commentary & "Ask the match" with refusal guardrails | Done |
+| **M7** | Mobile-first responsive UI, loading/empty/error states, accessibility | Done |
+| **G1** | Horizontal WebSocket scaling across 2 instances via Redis pub/sub | Done |
+| **G2** | AI innings summary with 3 highlights at innings end | Done |
+| **Bonus** | Wicket push notifications, PWA offline scorecard, Voice "Ask the match" | Done |
+
+## AI Usage Log
+
+- **Runtime AI (Gemini `gemini-2.0-flash` + deterministic fallbacks)**:
+  - **Ball commentary**: Single-delivery JSON only; runs asynchronously so it never blocks live WebSocket ball fan-out.
+  - **Ask the match**: Strictly grounded in computed `MatchFacts` from PostgreSQL; out-of-scope questions are refused and numeric post-validation rejects ungrounded numbers.
+  - **Chat moderation**: Rule-based + Gemini moderation pass returning HTTP `422` on abuse.
+  - **Innings summary (G2)**: 1-sentence summary + 3 highlights generated from completed innings stats.
+- **Development**: Built with AI coding assistance (architecture, TypeScript/React/Express implementation, Vitest unit/contract/load tests, and documentation), with all tests and builds verified locally.
 
 ## API & WebSocket Contract
 
