@@ -1,23 +1,23 @@
 
-# Krikbuzz Live
+# 🏏 Krikbuzz Live
 
 A real-time, mobile-first cricket match centre with AI commentary, grounded match Q&A, over predictions, moderated fan chat, and horizontally scalable WebSockets.
 
-## Highlights
+## ✨ Highlights
 
-- **Sub-second live fan-out (M3)**: Native WebSocket hub at `/ws?matchId=<id>&since=<seq>` backed by PostgreSQL + optional Redis pub/sub (`krikbuzz:match:<id>`).
-- **Zero-gap reconnect replay (M3)**: Reconnecting clients pass their last `seq`. The hub subscribes to live events into a temporary per-client buffer *before* querying Postgres for `seq > since`, replays missed balls in ascending `seq` order, drains buffered live frames while deduping by `seq`, and then transitions to live streaming.
-- **Always-live `demo` match simulator**: 5-over-per-innings demo match delivering a ball every 2.5s by default, archiving completed loops in-place (`loop_number` increments) while keeping `seq` strictly monotonically increasing forever.
-- **Auth & RBAC (M1)**: `bcryptjs` + JWT Bearer tokens; public signup always forces `role: "fan"`, admin credentials seeded from env for `POST /api/matches/:id/simulate`.
-- **Predictions & live leaderboard (M4)**: Bucket predictions (`0-5`, `6-10`, `11+`), locked the instant an over starts, unique constraint per `(match_id, loop_number, user_id, innings, over)`, automatic scoring on over end (`10` exact, `3` adjacent, `0` opposite), live WebSocket leaderboard broadcast.
-- **Moderated fan chat (M5)**: Real-time match chat with sliding-window rate limit (`5` messages / `10s`, Redis sorted set or in-memory fallback → HTTP `429`) and AI + rule-based abuse moderation (HTTP `422`, never persisted or broadcast).
-- **Grounded AI (M6 & G2)**: Gemini REST integration with deterministic fallbacks when `GEMINI_API_KEY` is unset or rate-limited:
+- ⚡ **Sub-second live fan-out (M3)**: Native WebSocket hub at `/ws?matchId=<id>&since=<seq>` backed by PostgreSQL + optional Redis pub/sub (`krikbuzz:match:<id>`).
+- 🔄 **Zero-gap reconnect replay (M3)**: Reconnecting clients pass their last `seq`. The hub subscribes to live events into a temporary per-client buffer *before* querying Postgres for `seq > since`, replays missed balls in ascending `seq` order, drains buffered live frames while deduping by `seq`, and then transitions to live streaming.
+- 🎲 **Always-live `demo` match simulator**: 5-over-per-innings demo match delivering a ball every 2.5s by default, archiving completed loops in-place (`loop_number` increments) while keeping `seq` strictly monotonically increasing forever.
+- 🔐 **Auth & RBAC (M1)**: `bcryptjs` + JWT Bearer tokens; public signup always forces `role: "fan"`, admin credentials seeded from env for `POST /api/matches/:id/simulate`.
+- 🎯 **Predictions & live leaderboard (M4)**: Bucket predictions (`0-5`, `6-10`, `11+`), locked the instant an over starts, unique constraint per `(match_id, loop_number, user_id, innings, over)`, automatic scoring on over end (`10` exact, `3` adjacent, `0` opposite), live WebSocket leaderboard broadcast.
+- 💬 **Moderated fan chat (M5)**: Real-time match chat with sliding-window rate limit (`5` messages / `10s`, Redis sorted set or in-memory fallback → HTTP `429`) and AI + rule-based abuse moderation (HTTP `422`, never persisted or broadcast).
+- 🤖 **Grounded AI (M6 & G2)**: Gemini REST integration with deterministic fallbacks when `GEMINI_API_KEY` is unset or rate-limited:
   - Async 1-line ball commentary (never blocks live ball fan-out)
   - "Ask the match" Q&A grounded strictly in stored `MatchFacts`, with out-of-scope refusal and numeric post-validation
   - G2: Automatic AI innings summary with 3 highlights at innings end
-- **Horizontal WS scaling (G1)**: `docker-compose.yml` + `nginx.conf` run **2 API instances** (`api-1`, `api-2`) sharing Postgres + Redis pub/sub, plus a Redis leader lock so only one instance simulates balls.
+- 📈 **Horizontal WS scaling (G1)**: `docker-compose.yml` + `nginx.conf` run **2 API instances** (`api-1`, `api-2`) sharing Postgres + Redis pub/sub, plus a Redis leader lock so only one instance simulates balls.
 
-## Tech Stack
+## 🧱 Tech Stack
 
 | Layer | Choice |
 | --- | --- |
@@ -28,9 +28,9 @@ A real-time, mobile-first cricket match centre with AI commentary, grounded matc
 | AI | Gemini REST API (default `gemini-3.6-flash`) + strict grounded deterministic fallbacks |
 | Testing | Vitest, Supertest, `ws`, `pg-mem` (in-memory Postgres for zero-setup CI test runs) |
 
-## Quick Start
+## 🚀 Quick Start
 
-### Option A: Local Node + your Postgres & Redis URLs
+### 💻 Option A: Local Node + your Postgres & Redis URLs
 
 1. Copy `.env.example` to `.env` and fill in `DATABASE_URL` (local Postgres, Neon, Supabase, etc.), optional `REDIS_URL`, and optional `GEMINI_API_KEY`.
 2. Install dependencies:
@@ -48,7 +48,7 @@ A real-time, mobile-first cricket match centre with AI commentary, grounded matc
    npm run dev:client   # http://localhost:5173 (proxies /api and /ws to :4000)
    ```
 
-### Option B: Docker Compose (Postgres + Redis + 2 API instances + Nginx)
+### 🐳 Option B: Docker Compose (Postgres + Redis + 2 API instances + Nginx)
 
 Demonstrates **G1 horizontal scaling** out of the box:
 
@@ -58,7 +58,7 @@ docker compose up --build
 
 Nginx listens on `http://localhost:4000` and balances HTTP + `/ws` upgrades across `api-1` and `api-2`. Redis pub/sub delivers every ball simulated by the leader instance to fans connected to *both* instances.
 
-### Test Logins
+### 🔑 Test Logins
 
 - **Admin (seeded automatically on startup via `.env`)**:
   - Email: `admin@krikbuzz.local`
@@ -67,22 +67,22 @@ Nginx listens on `http://localhost:4000` and balances HTTP + `/ws` upgrades acro
 - **Fan account**:
   - Sign up via the UI (**Sign in → Sign up**) or `POST /api/auth/signup` — all public signups are assigned `role: "fan"`.
 
-## Feature Status
+## 📋 Feature Status
 
 | Requirement | Feature | Status |
 | --- | --- | --- |
-| **M1** | Auth & Roles (`fan` / `admin` enforced server-side) | Done |
-| **M2** | Sequenced live feed & ball-accurate scorecard | Done |
-| **M3** | Sub-second WebSocket fan-out & `?since=<seq>` reconnect replay | Done |
-| **M4** | Over predictions (`0-5`, `6-10`, `11+`), locking, scoring, live leaderboard | Done |
-| **M5** | Real-time fan chat, 5 msg/10s rate limit (`429`), AI moderation (`422`) | Done |
-| **M6** | Grounded AI ball commentary & "Ask the match" with refusal guardrails | Done |
-| **M7** | Mobile-first responsive UI, loading/empty/error states, accessibility | Done |
-| **G1** | Horizontal WebSocket scaling across 2 instances via Redis pub/sub | Done |
-| **G2** | AI innings summary with 3 highlights at innings end | Done |
-| **Bonus** | Wicket push notifications, PWA offline scorecard, Voice "Ask the match" | Done |
+| **M1** | Auth & Roles (`fan` / `admin` enforced server-side) | ✅ Done |
+| **M2** | Sequenced live feed & ball-accurate scorecard | ✅ Done |
+| **M3** | Sub-second WebSocket fan-out & `?since=<seq>` reconnect replay | ✅ Done |
+| **M4** | Over predictions (`0-5`, `6-10`, `11+`), locking, scoring, live leaderboard | ✅ Done |
+| **M5** | Real-time fan chat, 5 msg/10s rate limit (`429`), AI moderation (`422`) | ✅ Done |
+| **M6** | Grounded AI ball commentary & "Ask the match" with refusal guardrails | ✅ Done |
+| **M7** | Mobile-first responsive UI, loading/empty/error states, accessibility | ✅ Done |
+| **G1** | Horizontal WebSocket scaling across 2 instances via Redis pub/sub | ✅ Done |
+| **G2** | AI innings summary with 3 highlights at innings end | ✅ Done |
+| **Bonus** | Wicket push notifications, PWA offline scorecard, Voice "Ask the match" | ✅ Done |
 
-## AI Usage Log
+## 🤖 AI Usage Log
 
 - **Runtime AI (Gemini `gemini-2.0-flash` + deterministic fallbacks)**:
   - **Ball commentary**: Single-delivery JSON only; runs asynchronously so it never blocks live WebSocket ball fan-out.
@@ -91,7 +91,7 @@ Nginx listens on `http://localhost:4000` and balances HTTP + `/ws` upgrades acro
   - **Innings summary (G2)**: 1-sentence summary + 3 highlights generated from completed innings stats.
 - **Development**: Built with AI coding assistance (architecture, TypeScript/React/Express implementation, Vitest unit/contract/load tests, and documentation), with all tests and builds verified locally.
 
-## API & WebSocket Contract
+## 🔌 API & WebSocket Contract
 
 | Endpoint | Auth | Response |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Nginx listens on `http://localhost:4000` and balances HTTP + `/ws` upgrades acro
 
 Additional WS frame types: `"commentary"` (async AI line), `"chat"`, `"leaderboard"`, `"summary"` (G2 3-highlight summary), `"match_state"`, and `"ready"`.
 
-## Running Tests & Builds
+## 🧪 Running Tests & Builds
 
 ```bash
 npm test             # Unit + contract + 50-client WS load & reconnect replay tests
@@ -125,7 +125,7 @@ npm run test:load    # 50 simultaneous WS clients (< 1s fan-out) + reconnect rep
 npm run build        # TypeScript compile for server + Vite production build for client
 ```
 
-## Walkthrough Notes
+## 📝 Walkthrough Notes
 
 ### 1. How a reconnecting fan gets missed balls without gaps or duplicates
 When a client connects to `/ws?matchId=<id>&since=<lastSeq>`, the server:
