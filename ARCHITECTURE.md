@@ -4,24 +4,11 @@
 
 ```mermaid
 flowchart LR
-    Client["📱 React + Vite PWA\n(WebSocket + Offline Cache)"]
-    Nginx["⚖️ Nginx Gateway\n(:4000 HTTP + /ws)"]
-    API1["🟢 API Instance 1\n(Express + native ws)"]
-    API2["🟢 API Instance 2\n(Express + native ws)"]
-    Sim["🎲 Ball Simulator\n(Leader Lock)"]
-    PG[("🐘 PostgreSQL\n(Neon / Local)")]
-    Redis[("⚡ Redis\n(Pub/Sub + Rate Limit + Lock)")]
-    AI["🤖 Gemini API\n(+ Deterministic Fallback)"]
-
-    Client <-->|"HTTP / REST + WS /ws?matchId=demo&since=seq"| Nginx
-    Nginx <--> API1
-    Nginx <--> API2
-    API1 <--> PG
-    API2 <--> PG
-    API1 <-->|"krikbuzz:match:id"| Redis
-    API2 <-->|"krikbuzz:match:id"| Redis
-    Sim -->|"1 ball / 2.5s"| API1
-    API1 -.->|"Async Commentary / Ask / Mod / G2"| AI
+    Client["📱 React PWA"] <-->|"REST + WS"| Nginx["⚖️ Nginx (:4000)"]
+    Nginx <--> API["🟢 API x2 (Express + ws)"]
+    API <--> PG[("🐘 Postgres")]
+    API <--> Redis[("⚡ Redis Pub/Sub")]
+    API -.-> AI["🤖 Gemini AI"]
 ```
 
 ---
@@ -40,68 +27,38 @@ erDiagram
     USERS {
         uuid id PK
         text email UK
-        text password_hash
-        text name
         text role "fan | admin"
-        timestamptz created_at
     }
-
     MATCHES {
         text id PK
-        text title
-        text status "live | innings_break | completed | upcoming"
+        text status "live | break | completed"
         int loop_number
-        int current_innings
-        int target
         int last_seq
-        boolean is_demo
-        boolean sim_paused
     }
-
     BALLS {
         uuid id PK
         text match_id FK
-        int loop_number
         int seq "UNIQUE(match_id, seq)"
-        int innings
-        int over_number
-        int ball_in_over
-        boolean is_legal
         int total_runs
-        text extra_type
         boolean is_wicket
-        text commentary
     }
-
     PREDICTIONS {
         uuid id PK
         text match_id FK
-        int loop_number
         uuid user_id FK
-        int innings
-        int over_number
         text bucket "0-5 | 6-10 | 11+"
         int points "10 | 3 | 0"
-        text status "pending | scored"
     }
-
     CHAT_MESSAGES {
         uuid id PK
         text match_id FK
         uuid user_id FK
-        text user_name
         text text
-        timestamptz created_at
     }
-
     INNINGS_SUMMARIES {
         uuid id PK
         text match_id FK
-        int loop_number
-        int innings
-        text summary_text
         jsonb highlights_json
-        text source "gemini | fallback"
     }
 ```
 
