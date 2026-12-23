@@ -434,6 +434,37 @@ export function answerDeterministically(
     };
   }
 
+  // Man of the match / player of the match / MVP / best performer
+  if (/man of the match|player of the match|mom\b|potm\b|mvp|best player|best performer/.test(q)) {
+    const topBatter = facts.topScorer;
+    const topBowler = facts.topWicketTaker;
+    const parts: string[] = [];
+    if (topBatter) {
+      parts.push(`${topBatter.name} (${topBatter.runs} off ${topBatter.balls} balls)`);
+    }
+    if (topBowler) {
+      parts.push(
+        `${topBowler.name} (${topBowler.wickets}/${topBowler.runsConceded} in ${topBowler.overs} overs)`,
+      );
+    }
+    if (parts.length === 0) {
+      return {
+        answer: 'Not enough match stats have been recorded yet to name a standout performer.',
+        grounded: true,
+      };
+    }
+    if (facts.status !== 'completed') {
+      return {
+        answer: `The match is still ${facts.status.replace('_', ' ')}, so no official Man of the Match is awarded yet. Current standouts: ${parts.join(' and ')}.`,
+        grounded: true,
+      };
+    }
+    return {
+      answer: `Based on stored match stats, standout performers are ${parts.join(' and ')}.`,
+      grounded: true,
+    };
+  }
+
   // Top scorer / most runs / highest scorer
   if (/top scorer|highest scorer|most runs|leading run|best bat/.test(q)) {
     if (!facts.topScorer) {
