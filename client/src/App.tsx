@@ -6,6 +6,7 @@ import {
   MessageSquare,
   RefreshCw,
   Target,
+  X,
 } from 'lucide-react';
 import { api, ApiError } from './api';
 import { useAuth } from './hooks/useAuth';
@@ -462,6 +463,15 @@ export function App() {
                 currentLoopNumber={scorecard.loopNumber}
               />
 
+              {/* Mobile Home Ball-by-Ball Commentary (always visible below AI summary) */}
+              <section aria-label="Ball-by-Ball Commentary" className="space-y-2 lg:hidden">
+                <h2 className="flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <Activity className="h-3.5 w-3.5 text-turf-400" aria-hidden="true" />
+                  Ball-by-Ball Commentary
+                </h2>
+                <BallFeed balls={balls} loading={loading} />
+              </section>
+
               {/* Mobile Half-Screen Feature Sheet */}
               {mobileTab && (
                 <div
@@ -492,9 +502,9 @@ export function App() {
                       type="button"
                       onClick={() => setMobileTab(null)}
                       aria-label="Close panel"
-                      className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 hover:bg-stadium-800 hover:text-white"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-stadium-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-turf-400"
                     >
-                      Close
+                      <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                   <div className="flex-1 overflow-y-auto p-3">
