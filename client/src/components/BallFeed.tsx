@@ -71,7 +71,7 @@ export function BallFeed({ balls, loading }: BallFeedProps) {
   }
 
   return (
-    <div className="max-h-[500px] space-y-2.5 overflow-y-auto pr-1 lg:max-h-[580px]">
+    <div className="max-h-[420px] space-y-2.5 overflow-y-auto overscroll-contain touch-pan-y pr-1 lg:max-h-[580px]">
       {/* Screen-reader live announcement for newest ball */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {latestBall &&
