@@ -58,7 +58,7 @@ export async function signup(input: {
     throw new HttpError(409, 'An account with this email already exists', 'EMAIL_EXISTS');
   }
 
-  const passwordHash = await bcrypt.hash(input.password, 10);
+  const passwordHash = await bcrypt.hash(input.password, 8);
   const id = crypto.randomUUID();
 
   // Security invariant: public signup ALWAYS assigns the 'fan' role regardless of input.

@@ -266,7 +266,9 @@ export function App() {
     {
     onBall: (ball, nextScorecard, replayed) => {
       if (nextScorecard) {
-        setScorecard(nextScorecard);
+        setScorecard((prev) =>
+          prev && nextScorecard.lastSeq < prev.lastSeq ? prev : nextScorecard,
+        );
         setIsOfflineCache(false);
         try {
           localStorage.setItem(
@@ -283,13 +285,13 @@ export function App() {
                 status: nextScorecard.status,
                 loopNumber: nextScorecard.loopNumber,
                 currentInnings: nextScorecard.currentInnings,
-                lastSeq: nextScorecard.lastSeq,
+                lastSeq: Math.max(prev.lastSeq, nextScorecard.lastSeq),
                 resultText: nextScorecard.resultText,
                 target: nextScorecard.target,
               }
             : prev,
         );
-      } else {
+      } else if (!replayed) {
         void refreshScorecardAndPicks(activeMatchId);
       }
 

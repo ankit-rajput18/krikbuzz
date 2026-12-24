@@ -677,7 +677,7 @@ const ABUSIVE_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
   },
   {
     pattern:
-      /\b(you are (so )?(stupid|idiot|moron|trash|pathetic|worthless)|shut up (idiot|loser|moron|stupid))\b/i,
+      /\b(you(?:'re| are) (?:an? |so )?(stupid|idiot|moron|trash|pathetic|worthless|loser)|shut up (idiot|loser|moron|stupid))\b/i,
     reason: 'Personal harassment and insults are not allowed.',
   },
   {
