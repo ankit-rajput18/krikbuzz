@@ -662,7 +662,7 @@ export function App() {
           <div role="tablist" aria-label="Match sections" className="mx-auto grid max-w-lg grid-cols-5 px-1 py-1.5">
             {(
               [
-                { id: 'feed', label: 'Live', Icon: Activity },
+                { id: 'feed', label: 'Live Feed', Icon: Activity },
                 { id: 'predict', label: 'Predict', Icon: Target },
                 { id: 'chat', label: 'Chat', Icon: MessageSquare },
                 { id: 'ask', label: 'Ask AI', Icon: Bot },
