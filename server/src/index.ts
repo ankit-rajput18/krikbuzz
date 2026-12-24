@@ -17,9 +17,9 @@ async function bootstrap(): Promise<void> {
   const server = http.createServer(app);
   wsHub.attach(server);
 
-  server.listen(config.port, () => {
+  server.listen(config.port, '0.0.0.0', () => {
     console.log(
-      `[krikbuzz] HTTP & WebSocket server (${config.instanceId}) listening on :${config.port}`,
+      `[krikbuzz] HTTP & WebSocket server (${config.instanceId}) listening on 0.0.0.0:${config.port}`,
     );
     simulator.start();
   });

@@ -11,7 +11,7 @@ import type {
   User,
 } from './types';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) || '';
+const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) || '').replace(/\/$/, '');
 
 export function getWsBaseUrl(): string {
   const configured = import.meta.env.VITE_WS_URL as string | undefined;
