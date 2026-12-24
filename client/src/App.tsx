@@ -181,7 +181,7 @@ export function App() {
         setError(
           err instanceof ApiError
             ? err.message
-            : 'Unable to reach Krikbuzz Live server. Is the API running on port 4000?',
+            : 'Unable to reach Krikbuzz Live server. Please check your connection and retry.',
         );
       } finally {
         setLoading(false);

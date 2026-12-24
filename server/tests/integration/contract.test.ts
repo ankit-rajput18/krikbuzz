@@ -23,6 +23,21 @@ describe('Krikbuzz Live contract tests', () => {
     expect(res.body.status).toBe('ok');
   });
 
+  it('allows the Vercel production origin on auth preflight requests', async () => {
+    const origin = 'https://krikbuzzz-alpha.vercel.app';
+    const res = await request(harness.baseUrl)
+      .options('/api/auth/login')
+      .set('Origin', origin)
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'authorization,content-type');
+
+    expect(res.status).toBe(204);
+    expect(res.headers['access-control-allow-origin']).toBe(origin);
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+    expect(res.headers['access-control-allow-headers']).toContain('authorization');
+    expect(res.headers['access-control-allow-headers']).toContain('content-type');
+  });
+
   it('handles signup (always role=fan), login, and admin RBAC', async () => {
     const signupRes = await request(harness.baseUrl)
       .post('/api/auth/signup')
