@@ -35,10 +35,10 @@ export const config = {
   adminName: process.env.ADMIN_NAME || 'Match Admin',
 
   enableSimulator: parseBool(process.env.ENABLE_SIMULATOR, true),
-  simIntervalMs: parseIntEnv(process.env.SIM_INTERVAL_MS, 2500),
+  simIntervalMs: Math.min(parseIntEnv(process.env.SIM_INTERVAL_MS, 2500), 3000),
   demoOversPerInnings: parseIntEnv(process.env.DEMO_OVERS_PER_INNINGS, 5),
-  inningsPauseMs: parseIntEnv(process.env.INNINGS_PAUSE_MS, 6000),
-  loopPauseMs: parseIntEnv(process.env.LOOP_PAUSE_MS, 8000),
+  inningsPauseMs: 0,
+  loopPauseMs: 0,
 
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   geminiModel: process.env.GEMINI_MODEL || 'gemini-3.6-flash',

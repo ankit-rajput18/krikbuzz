@@ -270,17 +270,24 @@ export async function setSimulatorPaused(
 class MatchSimulatorRunner {
   private timer: NodeJS.Timeout | null = null;
   private running = false;
-  private nextAllowedAt = 0;
+  private stopped = true;
 
   start(): void {
-    if (this.timer || !config.enableSimulator) return;
+    if (!this.stopped || !config.enableSimulator) return;
+    this.stopped = false;
     console.log(
       `[simulator] Starting always-live 'demo' simulator (interval=${config.simIntervalMs}ms, overs=${config.demoOversPerInnings}).`,
     );
 
+    const scheduleNext = (delayMs: number) => {
+      if (this.stopped) return;
+      this.timer = setTimeout(() => void tick(), delayMs);
+    };
+
     const tick = async () => {
-      if (this.running) return;
+      if (this.stopped || this.running) return;
       this.running = true;
+      const startedAt = Date.now();
       try {
         // Distributed leader lock so 2+ API instances don't double-simulate!
         const isLeader = await pubsub.acquireLeaderLock(
@@ -289,40 +296,29 @@ class MatchSimulatorRunner {
         );
         if (!isLeader) return;
 
-        if (Date.now() < this.nextAllowedAt) return;
-
         const match = await getMatchOrThrow('demo');
         if (match.simPaused) return;
 
-        if (match.status === 'innings_break') {
-          await startSecondInnings('demo');
-          return;
-        }
-        if (match.status === 'completed') {
-          await startNextLoop('demo');
-          return;
-        }
-
-        const result = await simulateOneBall('demo');
-        if (result.matchEnded) {
-          this.nextAllowedAt = Date.now() + config.loopPauseMs;
-        } else if (result.inningsEnded) {
-          this.nextAllowedAt = Date.now() + config.inningsPauseMs;
-        }
+        // simulateOneBall automatically transitions innings_break -> 2nd innings
+        // and completed -> next loop in-place without skipping a ball tick.
+        await simulateOneBall('demo');
       } catch (err) {
         console.error('[simulator] Tick error:', err instanceof Error ? err.message : err);
       } finally {
         this.running = false;
+        const elapsed = Date.now() - startedAt;
+        const nextDelay = Math.max(100, config.simIntervalMs - elapsed);
+        scheduleNext(nextDelay);
       }
     };
 
-    // Slight initial delay so server startup completes cleanly first
-    this.timer = setInterval(() => void tick(), config.simIntervalMs);
+    scheduleNext(config.simIntervalMs);
   }
 
   stop(): void {
+    this.stopped = true;
     if (this.timer) {
-      clearInterval(this.timer);
+      clearTimeout(this.timer);
       this.timer = null;
     }
   }

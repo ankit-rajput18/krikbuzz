@@ -30,12 +30,6 @@ A real-time, mobile-first cricket match centre with AI commentary, grounded matc
 
 ## 🚀 Quick Start
 
-### ☁️ Production deployment settings
-
-- **Render backend**: Set `NODE_ENV=production`, `DATABASE_URL`, a unique strong `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `CORS_ORIGIN=https://krikbuzzz-alpha.vercel.app`. Render supplies `PORT`. `REDIS_URL` is optional; without it the API falls back to in-memory pub/sub and rate limiting. `GEMINI_API_KEY` is optional.
-- **Vercel frontend**: Set `VITE_API_URL=https://krikbuzz-68cu.onrender.com` and `VITE_WS_URL=wss://krikbuzz-68cu.onrender.com`, then redeploy after changing either variable.
-- Authentication uses Bearer JWTs in browser local storage; it does not use cookies or Google OAuth.
-
 ### 💻 Option A: Local Node + your Postgres & Redis URLs
 
 1. Copy `.env.example` to `.env` and fill in `DATABASE_URL` (local Postgres, Neon, Supabase, etc.), optional `REDIS_URL`, and optional `GEMINI_API_KEY`.

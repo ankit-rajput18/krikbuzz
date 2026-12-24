@@ -12,12 +12,10 @@ import { errorHandler } from './middleware/errorHandler.js';
 export function createApp(): express.Express {
   const app = express();
 
-  const productionOrigin = 'https://krikbuzzz-alpha.vercel.app';
-  const configuredOrigins = config.corsOrigin.split(',').map((o) => o.trim());
   const origins =
     config.corsOrigin === '*'
       ? true
-      : [...new Set([...configuredOrigins, productionOrigin])];
+      : config.corsOrigin.split(',').map((o) => o.trim());
 
   app.use(
     cors({
