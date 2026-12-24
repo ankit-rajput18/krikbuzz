@@ -26,6 +26,7 @@ export function useMatchSocket(
   matchId: string,
   initialSinceSeq: number,
   callbacks: UseMatchSocketCallbacks,
+  enabled = true,
 ) {
   const [connectionState, setConnectionState] = useState<ConnectionState>('connecting');
   const [replayedCount, setReplayedCount] = useState(0);
@@ -38,6 +39,7 @@ export function useMatchSocket(
   }, [matchId, initialSinceSeq]);
 
   useEffect(() => {
+    if (!enabled) return;
     let closedByUser = false;
     let ws: WebSocket | null = null;
     let retryTimer: number | null = null;
@@ -127,7 +129,7 @@ export function useMatchSocket(
       if (retryTimer) window.clearTimeout(retryTimer);
       ws?.close();
     };
-  }, [matchId]);
+  }, [matchId, enabled]);
 
   return { connectionState, replayedCount, lastSeqRef };
 }

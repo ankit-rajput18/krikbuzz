@@ -60,6 +60,7 @@ export function App() {
   const [isOfflineCache, setIsOfflineCache] = useState(false);
   const [wicketToast, setWicketToast] = useState<string | null>(null);
   const [initialSinceSeq, setInitialSinceSeq] = useState(0);
+  const [socketEnabled, setSocketEnabled] = useState(false);
   const [wicketAlerts, setWicketAlerts] = useState(() => {
     try {
       return (
@@ -152,6 +153,7 @@ export function App() {
           .sort((a, b) => b.seq - a.seq);
         setBalls(sortedDesc);
         setInitialSinceSeq(ballsRes.latestSeq);
+        setSocketEnabled(true);
 
         if (token) {
           const mine = await api.getMyPredictions(matchId, token);
@@ -258,7 +260,10 @@ export function App() {
   }, [wicketAlerts, showSystemNotification]);
 
   // WebSocket realtime handlers with replay-before-live catch-up
-  const { connectionState } = useMatchSocket(activeMatchId, initialSinceSeq, {
+  const { connectionState } = useMatchSocket(
+    activeMatchId,
+    initialSinceSeq,
+    {
     onBall: (ball, nextScorecard, replayed) => {
       if (nextScorecard) {
         setScorecard(nextScorecard);
@@ -348,7 +353,7 @@ export function App() {
           .catch(() => {});
       }
     },
-  });
+  }, socketEnabled);
 
   const handlePredict = async (
     innings: 1 | 2,
