@@ -50,30 +50,6 @@ export async function seedDatabase(pool: pg.Pool = getPool()): Promise<void> {
      ON CONFLICT (id) DO NOTHING`,
     [`${config.demoOversPerInnings}-Over Live Sim`, config.demoOversPerInnings],
   );
-
-  // 3. Seed a secondary featured upcoming match so the match switcher feels authentic
-  await pool.query(
-    `INSERT INTO matches (
-       id, title, short_title, team_a, team_b, team_a_short, team_b_short,
-       venue, format, overs_per_innings, status, loop_number, current_innings, is_demo
-     ) VALUES (
-       'chennai-kolkata',
-       'Chennai Kings vs Kolkata Knights',
-       'CHE vs KOL',
-       'Chennai Kings',
-       'Kolkata Knights',
-       'CHE',
-       'KOL',
-       'M. A. Chidambaram Stadium, Chennai',
-       'T20 Exhibition',
-       20,
-       'upcoming',
-       1,
-       1,
-       FALSE
-     )
-     ON CONFLICT (id) DO NOTHING`,
-  );
 }
 
 const isMain =
