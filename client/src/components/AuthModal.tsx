@@ -119,7 +119,7 @@ export function AuthModal({ open, onClose, onLogin, onSignup }: AuthModalProps) 
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="fan@krikbuzz.local"
+              placeholder="fan@email.com"
               className="mt-1 w-full rounded-xl border border-stadium-700 bg-stadium-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-turf-400 focus:outline-none focus:ring-1 focus:ring-turf-400"
             />
           </div>
