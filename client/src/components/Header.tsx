@@ -38,9 +38,6 @@ export function Header({
           <div className="leading-tight min-w-0">
             <h1 className="font-display text-lg font-bold tracking-tight text-white">
               Krik<span className="text-turf-400">buzz</span>
-              <span className="ml-1.5 rounded-md bg-turf-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-turf-400">
-                Live
-              </span>
             </h1>
             <p className="hidden text-[11px] text-slate-400 sm:block truncate">
               AI Match Centre · Real-time WebSocket Feed

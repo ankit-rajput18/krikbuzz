@@ -50,6 +50,9 @@ export async function seedDatabase(pool: pg.Pool = getPool()): Promise<void> {
      ON CONFLICT (id) DO NOTHING`,
     [`${config.demoOversPerInnings}-Over Live Sim`, config.demoOversPerInnings],
   );
+
+  // Ensure only the demo match is present
+  await pool.query(`DELETE FROM matches WHERE id = 'chennai-kolkata'`);
 }
 
 const isMain =
