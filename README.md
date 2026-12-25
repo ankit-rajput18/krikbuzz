@@ -58,14 +58,21 @@ docker compose up --build
 
 Nginx listens on `http://localhost:4000` and balances HTTP + `/ws` upgrades across `api-1` and `api-2`. Redis pub/sub delivers every ball simulated by the leader instance to fans connected to *both* instances.
 
-### 🔑 Test Logins
+## 🔑 Test Logins
 
 - **Admin (seeded automatically on startup via `.env`)**:
   - Email: `admin@krikbuzz.local`
   - Password: `Admin@Krikbuzz2026`
   - Role: `admin` (can trigger `POST /api/matches/:id/simulate`)
+
+> **For evaluators:** These are dedicated demo credentials
+> provided for project evaluation. Please use them to explore
+> the admin features. You can also create a fan account through
+> the signup page.
+
 - **Fan account**:
-  - Sign up via the UI (**Sign in → Sign up**) or `POST /api/auth/signup` — all public signups are assigned `role: "fan"`.
+  - Sign up via the UI (**Sign in → Sign up**) or `POST /api/auth/signup`.
+  - All public signups are assigned `role: "fan"`.
 
 ## 📋 Feature Status
 
